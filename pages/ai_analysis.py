@@ -11,25 +11,26 @@ try:
 except ImportError:
     _HTTPX_AVAILABLE = False
 
-GROK_API_KEY = os.environ.get("GROK_API_KEY", "")
-GROK_API_URL = "https://api.x.ai/v1/chat/completions"
-GROK_MODEL   = "grok-3-mini"
 
-_OFFLINE_MSG = "⚡ No analysis available offline — set GROK_API_KEY to enable AI insights."
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODEL = "llama-3.3-70b-versatile"
+
+_OFFLINE_MSG = "⚡ No analysis available offline — set GROQ_API_KEY to enable AI insights."
 
 
 def _call_grok(prompt: str, max_tokens: int = 400) -> str:
     if not _HTTPX_AVAILABLE:
         return _OFFLINE_MSG
-    if not GROK_API_KEY:
+    if not GROQ_API_KEY:
         return _OFFLINE_MSG
     try:
         headers = {
-            "Authorization": f"Bearer {GROK_API_KEY}",
+            "Authorization": f"Bearer {GROQ_API_KEY}",
             "Content-Type": "application/json",
         }
         payload = {
-            "model": GROK_MODEL,
+            "model": GROQ_MODEL,
             "messages": [
                 {
                     "role": "system",
@@ -44,7 +45,7 @@ def _call_grok(prompt: str, max_tokens: int = 400) -> str:
             "max_tokens": max_tokens,
             "temperature": 0.4,
         }
-        resp = httpx.post(GROK_API_URL, headers=headers, json=payload, timeout=15)
+        resp = httpx.post(GROQ_API_URL, headers=headers, json=payload, timeout=15)
         resp.raise_for_status()
         data = resp.json()
         return data["choices"][0]["message"]["content"].strip()
